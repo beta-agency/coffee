@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poetti Media Strategy</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        :root { --font-family: 'Geologica', sans-serif; --col-bg: #FFFFFF; --col-text: #1C1E23; --col-border: #C1D0FA; --pad: clamp(15px, 2vw, 40px); --gap: clamp(15px, 1.5vw, 30px); --radius: clamp(16px, 1.6vw, 32px); }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { width: 100vw; height: 100vh; background: var(--col-bg); font-family: var(--font-family); font-weight: 300; overflow: hidden; color: var(--col-text); display: flex; flex-direction: column; }
+        .content-wrapper { height: 100%; width: 100%; display: flex; flex-direction: column; overflow: hidden; }
+        .top-section { flex: 1; display: flex; padding: var(--pad); padding-bottom: 0; gap: var(--gap); min-height: 0; overflow: hidden; }
+        .left-panel { flex: 0 0 58%; display: flex; flex-direction: column; gap: clamp(10px, 1vw, 15px); min-width: 0; }
+        .title-with-star { display: flex; align-items: center; gap: clamp(8px, 0.8vw, 16px); margin-bottom: 5px; }
+        .star-icon-small { width: clamp(16px, 1.5vw, 28px); height: clamp(16px, 1.5vw, 28px); }
+        h2 { font-size: clamp(16px, 1.8vw, 30px); font-weight: 400; margin: 0; }
+        .main-chart-wrapper { flex: 1; width: 100%; min-height: 0; position: relative; }
+        #mainChart { width: 100%; height: 100%; position: absolute; top: 0; left: 0; }
+        .legend-row { display: flex; flex-wrap: wrap; gap: clamp(10px, 1.2vw, 20px); margin-top: 5px; }
+        .legend-item { display: flex; align-items: center; gap: 6px; font-size: clamp(10px, 0.9vw, 13px); color: #000; font-weight: 400; white-space: nowrap; }
+        .legend-color { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+        .right-panel { flex: 1; display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+        .card { background: #fff; border-radius: var(--radius); padding: clamp(15px, 1.5vw, 25px); border: 1px solid var(--col-border); display: flex; flex-direction: column; }
+        h3 { font-size: clamp(14px, 1.4vw, 22px); font-weight: 400; margin: 0 0 clamp(8px, 1vw, 16px) 0; }
+        .donut-section { flex: 45; min-height: 0; }
+        .donut-content { flex: 1; display: flex; align-items: center; gap: clamp(10px, 1.5vw, 20px); height: 100%; position: relative; }
+        #donutChart { width: 45%; height: 100%; min-height: 100px; }
+        .donut-legend { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: center; }
+        .bars-section { flex: 55; min-height: 0; }
+        #barChartHorizontalHTML { flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: center; gap: 12px; overflow-y: auto; }
+        .h-bar-row { transition: background-color 0.2s; border-radius: 6px; padding: 4px; margin: -4px; }
+        .h-bar-row:hover { background-color: rgba(0, 0, 0, 0.03); }
+        .bars-legend { display: flex; flex-wrap: wrap; gap: 10px 20px; font-size: clamp(10px, 0.9vw, 13px); margin-top: 8px; width: 100%; flex-shrink: 0; }
+        .insights-section { flex: 0 0 auto; display: flex; gap: var(--gap); padding: var(--pad); padding-top: var(--gap); height: clamp(120px, 15vh, 180px); }
+        .text-card { flex: 1; background: #fff; border: 1px solid var(--col-border); padding: clamp(12px, 1.2vw, 20px); border-radius: clamp(12px, 1.25vw, 24px); font-size: clamp(10px, 0.9vw, 15px); color: #000; line-height: 1.35; font-weight: 300; display: flex; align-items: center; }
+        #custom-tooltip { position: fixed; background-color: rgba(255, 255, 255, 0.95); border-radius: 8px; padding: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.15); backdrop-filter: blur(6px); pointer-events: none; z-index: 99999; display: none; font-family: 'Geologica', sans-serif; color: #1C1E23; min-width: 200px; }
+        .tooltip-header { font-size: 14px; font-weight: 400; color: #000; margin-bottom: 8px; border-bottom: 1px solid #eee; padding-bottom: 6px; }
+        .tooltip-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 12px; }
+        .tooltip-label { display: flex; align-items: center; gap: 8px; }
+        .tooltip-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .tooltip-val { font-weight: 500; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div id="custom-tooltip"></div>
+    <div class="content-wrapper">
+        <div class="top-section">
+            <div class="left-panel">
+                <div class="title-with-star"><svg class="star-icon-small" viewBox="0 0 40 40" fill="none"><path d="M20 0C20.7292 10.7291 29.2709 19.2708 40 20C29.2709 20.7292 20.7292 29.2709 20 40C19.2708 29.2709 10.7291 20.7292 0 20C10.7291 19.2708 19.2708 10.7291 20 0Z" fill="#10E23A"/></svg><h2>Затраты на рекламу (млн. руб.)</h2></div>
+                <div class="main-chart-wrapper"><div id="mainChart"></div></div>
+                <div class="legend-row" id="leftLegend"></div>
+            </div>
+            <div class="right-panel">
+                <div class="card donut-section"><h3>Медиа сплит 2024 – 2025</h3><div class="donut-content"><div id="donutChart"></div><div class="donut-legend" id="donutLegend"></div></div></div>
+                <div class="card bars-section"><h3>Тип рекламодателя (млн. руб.)</h3><div id="barChartHorizontalHTML"></div><div class="bars-legend" id="barsLegend"></div></div>
+            </div>
+        </div>
+        <div class="insights-section">
+            <div class="text-card">Бренд преимущественно выходит в рекламное поле на федеральном и локальном ТВ в привязке к широкому пулу маркетплейсов (Озон, Яндекс, Самокат).</div>
+            <div class="text-card">Замечаем, что в ноябре 2025 года бренд в разы увеличил уровень рекламной активности на ТВ.</div>
+        </div>
+    </div>
+<script>
+    const tokens = { font: 'Geologica', colors: { 'TV-Nat': '#305FAC', 'TV-Loc': '#F58F29', 'TV-NonAir': '#5CB85C', 'TV-Spons': '#5BC0DE', 'OLV': '#9B73D6', 'Radio': '#8B5742', 'Outdoor': '#888888', 'Press': '#CCCC44', 'E-com': '#FF5E41', 'Producer': '#10E23A', 'Retail': '#FFF600' } };
+    const LEFT_LEGEND_ORDER = ['TV-Nat', 'TV-Loc', 'OLV', 'Outdoor', 'TV-NonAir', 'Press'];
+    const DONUT_LEGEND_ORDER = ['TV-Nat', 'TV-Loc', 'OLV', 'Outdoor', 'TV-NonAir', 'Press'];
+    const leftChartData = { categories: ['jan\n23','feb\n23','mar\n23','apr\n23','may\n23','jun\n23','jul\n23','aug\n23','sep\n23','oct\n23','nov\n23','dec\n23','jan\n24','feb\n24','mar\n24','apr\n24','may\n24','jun\n24','jul\n24','aug\n24','sep\n24','oct\n24','nov\n24','dec\n24','jan\n25','feb\n25','mar\n25','apr\n25','may\n25','jun\n25','jul\n25','aug\n25','sep\n25','oct\n25','nov\n25'], series: [{ name: 'TV-Nat', data: [0, 35.52, 6.66, 0, 0, 0, 0, 0, 0, 0, 39.18, 0, 25.70, 0, 0, 0, 0, 0, 15.49, 0, 31.21, 10.44, 54.76, 4.07, 0, 0, 0, 58.67, 0, 0, 1.22, 31.34, 0, 0, 237.99] }, { name: 'TV-Loc', data: [0, 9.26, 0, 0, 0.99, 0, 1.79, 50.11, 73.22, 2.25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }, { name: 'OLV', data: [2.18, 1.63, 0.10, 0, 0.40, 0, 0, 1.41, 3.42, 0.004, 0.21, 0.06, 1.61, 0, 0, 0, 0, 0, 0, 0, 2.50, 0.42, 4.87, 3.99, 0, 0.77, 0.13, 0.10, 0, 5.49, 3.91, 2.98, 3.28, 2.25, 1.57] }, { name: 'Outdoor', data: [0, 22.83, 0, 0, 0, 0, 0, 0, 0.42, 0.09, 0.30, 0, 0.99, 0.08, 0.03, 0, 0, 0, 0, 0.16, 0.07, 0.10, 0.20, 0.03, 0.03, 0.72, 0, 0, 0, 0.10, 0.02, 0.20, 0.02, 0, 1.72] }, { name: 'TV-NonAir', data: [0, 0.12, 0.04, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.28, 0.04, 0, 0, 0, 1.96, 0, 0, 0.03, 0.74, 0, 0, 3.85] }, { name: 'Press', data: [0, 0, 0.17, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }] };
+    const donutDataRaw = leftChartData.series.map(s => ({ name: s.name, value: s.data.slice(12).reduce((a, b) => a + b, 0) }));
+    const donutTotal = donutDataRaw.reduce((sum, item) => sum + item.value, 0);
+    donutDataRaw.forEach(item => item.percent = (item.value / donutTotal * 100));
+    
+    // Horizontal with FIX and 2023
+    const horizontalData = [
+        { year: '2023', total: 252.35, segments: [{ name: 'E-com', value: 139.56, color: tokens.colors['E-com'] }, { name: 'Производитель', value: 112.52, color: tokens.colors['Producer'] }, { name: 'Ритейл', value: 0.27, color: tokens.colors['Retail'] }] },
+        { year: '2024', total: 157.04, segments: [{ name: 'E-com', value: 156.64, color: tokens.colors['E-com'] }, { name: 'Производитель', value: 0.02, color: tokens.colors['Producer'] }, { name: 'Ритейл', value: 0.38, color: tokens.colors['Retail'] }] },
+        { year: '2025', total: 359.07, segments: [{ name: 'E-com', value: 341.18, color: tokens.colors['E-com'] }, { name: 'Производитель', value: 17.00, color: tokens.colors['Producer'] }, { name: 'Ритейл', value: 0.88, color: tokens.colors['Retail'] }] }
+    ];
+    
+    const getTooltipStyle = () => ({ backgroundColor: 'rgba(255, 255, 255, 0.95)', borderWidth: 0, padding: 12, extraCssText: 'box-shadow: 0 4px 16px rgba(0,0,0,0.1); border-radius: 8px;', textStyle: { color: '#1C1E23', fontFamily: tokens.font, fontWeight: 300 } });
+    function initLeftChart() { const dom = document.getElementById('mainChart'); if (!dom) return; const chart = echarts.init(dom, null, {renderer: 'svg'}); const series = leftChartData.series.map(s => ({ name: s.name, type: 'bar', stack: 'total', data: s.data, itemStyle: { color: tokens.colors[s.name], borderRadius: [2,2,2,2], borderColor: '#fff', borderWidth: 1 }, barWidth: '90%', label: { show: false }, emphasis: { focus: 'series' } })); chart.setOption({ grid: { top: 20, bottom: 65, left: 30, right: 10, containLabel: false }, tooltip: { ...getTooltipStyle(), trigger: 'item', formatter: p => p.value === 0 ? '' : `<div>${p.seriesName}: ${p.value.toFixed(2)} млн</div>` }, xAxis: { type: 'category', data: leftChartData.categories, axisLine: { show: false }, axisTick: { show: false }, axisLabel: { fontFamily: tokens.font, fontWeight: 300, color: '#666', fontSize: 9, interval: 0, margin: 15 } }, yAxis: { type: 'value', splitLine: { show: false }, axisLabel: { fontFamily: tokens.font, fontWeight: 300, color: '#666', fontSize: 11 } }, series: series }); return chart; }
+    function initDonutChart() { const dom = document.getElementById('donutChart'); if (!dom) return; const chart = echarts.init(dom, null, {renderer: 'svg'}); chart.setOption({ series: [{ type: 'pie', radius: ['75%', '90%'], avoidLabelOverlap: false, label: { show: true, position: 'center', formatter: `{total|${Math.round(donutTotal)}}\n{unit|млн. руб.}`, rich: { total: { fontSize: 32, fontFamily: tokens.font, fontWeight: 400, color: '#000', lineHeight: 36 }, unit: { fontSize: 12, fontFamily: tokens.font, fontWeight: 400, color: '#999', lineHeight: 16 } } }, itemStyle: { borderRadius: 5, borderColor: '#fff', borderWidth: 3 }, data: donutDataRaw.map(d => ({ value: d.value, name: d.name, itemStyle: { color: tokens.colors[d.name] } })) }], tooltip: { ...getTooltipStyle(), trigger: 'item', formatter: p => `<div>${p.name}: ${Math.round(p.percent)}% (${p.value.toFixed(1)} млн)</div>` } }); return chart; }
+    function renderHorizontalBars() { const container = document.getElementById('barChartHorizontalHTML'); const tooltipEl = document.getElementById('custom-tooltip'); container.innerHTML = '';
+        const maxTotal = Math.max(...horizontalData.map(d => d.total));
+        horizontalData.forEach(row => {
+            const rowDiv = document.createElement('div'); rowDiv.className = 'h-bar-row'; const year = document.createElement('div'); year.textContent = row.year; year.style.cssText = "font-size:14px;font-weight:400;margin-bottom:4px;color:#000;"; rowDiv.appendChild(year);
+            const trackWidthPct = (row.total / maxTotal) * 100;
+            const track = document.createElement('div'); const displayWidth = row.total > 0 && trackWidthPct < 1 ? 1 : trackWidthPct; track.style.cssText = `width:${displayWidth}%; height:35px; border-radius:4px; overflow:hidden; display:flex; min-width: 2px; transition: width 0.5s;`;
+            let tooltipHtml = `<div class="tooltip-header">${row.year}</div>`; row.segments.forEach(seg => { tooltipHtml += `<div class="tooltip-row"><div class="tooltip-label"><div class="tooltip-dot" style="background:${seg.color}"></div><span>${seg.name}</span></div><span class="tooltip-val">${Math.round(seg.value)}<span class="tooltip-unit">млн</span></span></div>`; });
+            rowDiv.addEventListener('mouseenter', () => { tooltipEl.style.display = 'block'; tooltipEl.innerHTML = tooltipHtml; }); rowDiv.addEventListener('mousemove', e => { tooltipEl.style.left = (e.clientX + 15) + 'px'; tooltipEl.style.top = (e.clientY + 15) + 'px'; }); rowDiv.addEventListener('mouseleave', () => { tooltipEl.style.display = 'none'; });
+            if (row.total < 0.1) { track.style.width = '100%'; track.style.backgroundColor = "#E6E6E6"; track.innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#999;font-size:18px;">—</div>`; } else { row.segments.forEach(seg => { if (seg.value === 0) return; const widthPct = (seg.value / row.total) * 100; const segDiv = document.createElement('div'); segDiv.style.cssText = `width:${widthPct}%;background:${seg.color};height:100%;display:flex;align-items:center;justify-content:center;color:white;font-size:14px;border-right:2px solid white;`; if(widthPct > 20) segDiv.textContent = Math.round(seg.value); track.appendChild(segDiv); }); }
+            rowDiv.appendChild(track); container.appendChild(rowDiv);
+        });
+    }
+    function renderLegends() { const leftLeg = document.getElementById('leftLegend'); LEFT_LEGEND_ORDER.forEach(name => { const item = document.createElement('div'); item.className = 'legend-item'; item.innerHTML = `<div class="legend-color" style="background:${tokens.colors[name]}"></div>${name.replace('TV-','TV - ')}`; leftLeg.appendChild(item); }); const donutLeg = document.getElementById('donutLegend'); DONUT_LEGEND_ORDER.forEach(name => { const dataItem = donutDataRaw.find(d => d.name === name); if (!dataItem || dataItem.value <= 0) return; const percent = Math.round(dataItem.percent); const item = document.createElement('div'); item.style.cssText = `display:flex;flex-direction:column;gap:2px;opacity:${percent > 0 ? 1 : 0.4}`; item.innerHTML = `<div style="display:flex;align-items:center;gap:4px;font-size:10px;font-weight:400;"><div class="legend-color" style="width:8px;height:8px;border-radius:2px;background:${tokens.colors[name]}"></div>${name}</div><div style="font-size:18px;font-weight:400;margin-top:2px">${percent}%</div>`; donutLeg.appendChild(item); }); const barsLeg = document.getElementById('barsLegend'); ['E-com', 'Producer', 'Retail'].forEach(name => { const ruName = name === 'Producer' ? 'Производитель' : (name === 'Retail' ? 'Ритейл' : 'E-com'); const item = document.createElement('div'); item.className = 'legend-item'; item.innerHTML = `<div class="legend-color" style="background:${tokens.colors[name]}"></div>${ruName}`; barsLeg.appendChild(item); }); }
+    window.onload = function() { let c1 = initLeftChart(), c2 = initDonutChart(); renderHorizontalBars(); renderLegends(); window.addEventListener('resize', () => { if(c1) c1.resize(); if(c2) c2.resize(); }); };
+</script>
+</body>
+</html>

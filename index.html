@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кофе и какао - Обзор категории 2023-2025</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+
+    <style>
+        /* ========== GLOBAL ========== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Geologica', sans-serif; background: #0643EC; }
+
+        /* ========== CONTAINER ========== */
+        .presentation { width: 100vw; height: 100vh; position: relative; overflow: hidden; }
+
+        .slide {
+            position: absolute; top: 0; left: 0; width: 100%; 
+            /* ФИКС: Ограничиваем высоту, чтобы не залезать под футер */
+            height: calc(100% - clamp(80px, 7.29vw, 140px)); 
+            opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0.4s ease; z-index: 1;
+            background: #0643EC;
+        }
+        .slide.active { opacity: 1; visibility: visible; z-index: 10; }
+        .slide iframe { width: 100%; height: 100%; border: none; display: block; }
+
+        /* ========== NAV OVERLAY ========== */
+        .nav-overlay {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            height: clamp(80px, 7.29vw, 140px);
+            background: #0643EC;
+            border-radius: clamp(20px, 2.08vw, 40px) clamp(20px, 2.08vw, 40px) 0 0;
+            padding: clamp(20px, 2.08vw, 40px) clamp(30px, 3.125vw, 60px);
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 9999; box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-left { display: flex; align-items: center; gap: clamp(10px, 1.04vw, 20px); flex: 1; min-width: 0; }
+        .nav-star { width: clamp(32px, 2.92vw, 56px); height: clamp(32px, 2.92vw, 56px); flex-shrink: 0; }
+        .nav-logo { width: clamp(120px, 12vw, 220px); height: auto; flex-shrink: 0; }
+        
+        .nav-title-block { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+        .nav-title { color: white; font-size: clamp(18px, 1.875vw, 32px); font-weight: 300; line-height: 1.11; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .nav-source { color: white; font-size: clamp(10px, 0.73vw, 14px); font-weight: 300; opacity: 0.8; white-space: nowrap; }
+
+        .nav-controls { display: flex; align-items: center; gap: clamp(10px, 1.04vw, 20px); }
+        .nav-btn {
+            width: clamp(50px, 3.125vw, 60px); height: clamp(50px, 3.125vw, 60px);
+            background: rgba(1, 26, 221, 0.4); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex; justify-content: center; align-items: center; cursor: pointer;
+            transition: all 0.2s ease; color: white; outline: none;
+        }
+        .nav-btn:hover { background: rgba(1, 26, 221, 0.6); transform: scale(1.05); }
+        .nav-btn:active { transform: scale(0.95); }
+        .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+        
+        .nav-btn .material-symbols-rounded { font-size: clamp(20px, 1.25vw, 24px); }
+
+        .nav-dots { display: flex; align-items: center; gap: clamp(4px, 0.31vw, 6px); }
+        .nav-dot { border-radius: 50%; transition: all 0.3s ease; cursor: pointer; }
+        .nav-dot.active { width: clamp(8px, 0.625vw, 12px); height: clamp(8px, 0.625vw, 12px); background: #10E23A; }
+        .nav-dot:not(.active) { width: clamp(4px, 0.31vw, 6px); height: clamp(4px, 0.31vw, 6px); background: rgba(255, 255, 255, 0.3); }
+
+        .slide-counter {
+            position: fixed; top: 20px; right: 20px;
+            background: rgba(0, 0, 0, 0.6); color: white; padding: 8px 16px; border-radius: 20px;
+            font-size: 14px; font-weight: 300; z-index: 9999; backdrop-filter: blur(10px);
+        }
+
+        .loading-indicator {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            color: #10E23A; font-size: 16px; font-weight: 300;
+        }
+    </style>
+</head>
+<body>
+
+<div class="presentation" id="presentation"></div>
+
+<nav class="nav-overlay">
+    <div class="nav-left">
+        <svg class="nav-star" id="navStar" viewBox="0 0 200 200" fill="none" style="display: none;">
+            <path d="M100 0C103.646 53.6457 146.354 96.354 200 100C146.354 103.646 103.646 146.354 100 200C96.354 146.354 53.6457 103.646 0 100C53.6457 96.354 96.354 53.6457 100 0Z" fill="#10E23A"/>
+        </svg>
+        <svg class="nav-logo" id="navLogo" viewBox="0 0 1005 347" fill="none" style="display: none;">
+            <path d="M901.034 0C904.825 55.773 949.227 100.175 1005 103.965C949.227 107.756 904.825 152.158 901.034 207.931C897.244 152.158 852.842 107.756 797.069 103.965C852.842 100.175 897.244 55.773 901.034 0Z" fill="#10E23A"/>
+            <path d="M110.786 317.667C98.0915 317.667 86.6154 315.807 76.3575 312.089C66.2278 308.37 57.4444 303.241 50.0074 296.702C42.5704 290.034 36.5439 282.405 31.9278 273.814L38.0826 264.389V311.896H0V34.9326H42.1216V165.336L33.4665 155.912C41.9293 143.602 52.5078 133.857 65.202 126.677C77.8962 119.368 92.8984 115.714 110.209 115.714C129.186 115.714 145.855 120.266 160.216 129.37C174.705 138.345 185.989 150.462 194.067 165.721C202.145 180.98 206.184 197.969 206.184 216.69C206.184 231.179 203.812 244.579 199.068 256.888C194.452 269.198 187.912 279.905 179.45 289.008C170.987 297.984 160.921 305.036 149.253 310.165C137.585 315.166 124.762 317.667 110.786 317.667ZM103.092 280.161C114.761 280.161 125.147 277.597 134.251 272.468C143.483 267.21 150.727 259.838 155.985 250.349C161.242 240.86 163.87 229.641 163.87 216.69C163.87 203.74 161.242 192.52 155.985 183.031C150.856 173.415 143.675 166.042 134.443 160.913C125.339 155.784 114.889 153.219 103.092 153.219C91.2956 153.219 80.7812 155.784 71.5491 160.913C62.4452 166.042 55.2646 173.415 50.0074 183.031C44.7502 192.52 42.1216 203.74 42.1216 216.69C42.1216 229.641 44.7502 240.86 50.0074 250.349C55.2646 259.838 62.4452 267.21 71.5491 272.468C80.7812 277.597 91.2956 280.161 103.092 280.161Z" fill="white"/>
+            <path d="M513.756 317.667C495.164 317.667 480.29 312.281 469.134 301.511C457.979 290.74 452.401 274.263 452.401 252.08V65.8989H494.715V121.484H547.607V156.489H494.715V242.848C494.715 256.183 497.215 265.608 502.216 271.121C507.345 276.507 514.525 279.2 523.757 279.2C528.245 279.2 532.477 278.687 536.452 277.661C540.427 276.635 544.017 275.289 547.223 273.622L554.724 307.858C549.21 310.679 542.863 312.987 535.682 314.782C528.63 316.705 521.321 317.667 513.756 317.667ZM410.664 156.489V121.484H457.979V156.489H410.664Z" fill="white"/>
+            <path d="M318.147 318.048C297.631 318.048 279.615 313.88 264.1 305.546C248.585 297.083 236.468 285.286 227.749 270.156C219.158 255.025 214.862 237.459 214.862 217.456C214.862 202.838 217.362 189.375 222.363 177.065C227.364 164.628 234.416 153.857 243.52 144.753C252.624 135.649 263.267 128.597 275.448 123.596C287.757 118.595 301.157 116.095 315.646 116.095C331.418 116.095 345.458 118.916 357.768 124.558C370.077 130.071 380.271 137.829 388.349 147.83C396.556 157.832 402.326 169.564 405.66 183.028C409.122 196.363 409.699 210.852 407.391 226.496H255.445C255.189 237.908 257.689 247.909 262.946 256.5C268.203 264.963 275.704 271.566 285.449 276.311C295.323 281.055 306.927 283.427 320.262 283.427C331.033 283.427 341.419 281.824 351.421 278.619C361.55 275.285 370.718 270.412 378.925 264.001L395.273 294.39C389.119 299.391 381.682 303.686 372.962 307.277C364.243 310.739 355.139 313.367 345.651 315.163C336.162 317.086 326.994 318.048 318.147 318.048ZM257.945 195.337H365.846C365.461 180.976 360.845 169.692 351.998 161.486C343.279 153.28 330.841 149.177 314.685 149.177C299.041 149.177 286.026 153.28 275.64 161.486C265.382 169.692 259.484 180.976 257.945 195.337Z" fill="white"/>
+            <path d="M654.71 317.668C635.733 317.668 618.935 313.309 604.318 304.59C589.828 295.742 578.416 283.753 570.082 268.623C561.875 253.364 557.772 236.054 557.772 216.692C557.772 202.203 560.144 188.803 564.889 176.494C569.633 164.184 576.301 153.478 584.892 144.374C593.483 135.27 603.741 128.217 615.665 123.217C627.59 118.216 640.605 115.716 654.71 115.716C673.43 115.716 689.074 119.691 701.64 127.64C714.334 135.59 724.015 145.848 730.683 158.414L724.72 167.454V121.486H762.418V311.898H724.72V265.93L730.683 274.97C724.015 287.536 714.334 297.794 701.64 305.744C689.074 313.694 673.43 317.668 654.71 317.668ZM660.287 280.163C671.828 280.163 682.15 277.598 691.254 272.469C700.358 267.212 707.474 259.839 712.603 250.351C717.86 240.862 720.489 229.643 720.489 216.692C720.489 203.741 717.86 192.522 712.603 183.033C707.474 173.416 700.358 166.044 691.254 160.915C682.15 155.786 671.828 153.221 660.287 153.221C648.619 153.221 638.233 155.786 629.129 160.915C620.153 166.044 613.037 173.416 607.78 183.033C602.523 192.522 599.894 203.741 599.894 216.692C599.894 229.643 602.523 240.862 607.78 250.351C613.037 259.839 620.153 267.212 629.129 272.469C638.233 277.598 648.619 280.163 660.287 280.163Z" fill="white"/>
+        </svg>
+        <div class="nav-title-block">
+            <div class="nav-title" id="currentTitle">Загрузка...</div>
+            <div class="nav-source" id="currentSource"></div>
+        </div>
+    </div>
+    
+    <div class="nav-controls">
+        <button class="nav-btn" id="prevBtn" onclick="prevSlide()">
+            <span class="material-symbols-rounded">arrow_back</span>
+        </button>
+        <div class="nav-dots" id="navDots"></div>
+        <button class="nav-btn" id="nextBtn" onclick="nextSlide()">
+            <span class="material-symbols-rounded">arrow_forward</span>
+        </button>
+    </div>
+</nav>
+
+<div class="slide-counter" id="slideCounter">1 / 10</div>
+
+<script>
+// CONFIG - ФИКС: Убраны нули из названий файлов
+const SLIDES = [
+    { file: "slide-1.html", title: "медиа-агентство", source: "" },
+    { file: "slide-2.html", title: "Рекламные инвестиции в категории", source: "Mediascope, AdEx 2023-2025 январь-ноябрь" },
+    { file: "slide-3.html", title: "Смена участников ТОП 3", source: "Mediascope, AdEx 2024-2025 январь-ноябрь" },
+    { file: "slide-4.html", title: "Структура затрат", source: "Mediascope, AdEx 2023-2025 январь-ноябрь" },
+    { file: "slide-5.html", title: "Jardin медиастратегия", source: "Mediascope, AdEx 2023-2025 январь-ноябрь" },
+    { file: "slide-6.html", title: "Monarch медиастратегия", source: "Mediascope, AdEx 2024-2025 январь-ноябрь" },
+    { file: "slide-7.html", title: "Coffesso медиастратегия", source: "Mediascope, AdEx 2024-2025 январь-ноябрь" },
+    { file: "slide-8.html", title: "Poetti медиастратегия", source: "Mediascope, AdEx 2024-2025 январь-ноябрь" },
+    { file: "slide-9.html", title: "Жокей медиастратегия", source: "Mediascope, AdEx 2024-2025 январь-ноябрь" },
+    { file: "slide-10.html", title: "Выводы", source: "" }
+];
+
+const TOTAL_SLIDES = SLIDES.length;
+let currentSlide = 1;
+let slidesLoaded = {};
+
+// INIT
+function init() {
+    const container = document.getElementById('presentation');
+    
+    SLIDES.forEach((slide, idx) => {
+        const num = idx + 1;
+        const div = document.createElement('div');
+        div.className = 'slide' + (num === 1 ? ' active' : '');
+        div.dataset.slide = num;
+        div.innerHTML = `
+            <iframe id="frame-${num}" loading="lazy"></iframe>
+            <div class="loading-indicator" id="loading-${num}">Загрузка слайда ${num}...</div>
+        `;
+        container.appendChild(div);
+    });
+    
+    initDots();
+    loadSlide(1);
+    updateUI();
+}
+
+function initDots() {
+    const dotsContainer = document.getElementById('navDots');
+    dotsContainer.innerHTML = '';
+    for (let i = 1; i <= TOTAL_SLIDES; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'nav-dot' + (i === 1 ? ' active' : '');
+        dot.onclick = () => goToSlide(i);
+        dotsContainer.appendChild(dot);
+    }
+}
+
+function loadSlide(n) {
+    if (slidesLoaded[n]) return;
+    const iframe = document.getElementById(`frame-${n}`);
+    const loading = document.getElementById(`loading-${n}`);
+    if (iframe && SLIDES[n-1]) {
+        iframe.src = SLIDES[n-1].file;
+        iframe.onload = () => {
+            if (loading) loading.style.display = 'none';
+            slidesLoaded[n] = true;
+        };
+    }
+}
+
+function goToSlide(n) {
+    if (n < 1 || n > TOTAL_SLIDES) return;
+    document.querySelector('.slide.active')?.classList.remove('active');
+    const newSlide = document.querySelector(`.slide[data-slide="${n}"]`);
+    if (newSlide) {
+        newSlide.classList.add('active');
+        loadSlide(n);
+    }
+    currentSlide = n;
+    updateUI();
+}
+
+function updateUI() {
+    document.getElementById('slideCounter').textContent = `${currentSlide} / ${TOTAL_SLIDES}`;
+    document.querySelectorAll('.nav-dot').forEach((dot, idx) => {
+        dot.classList.toggle('active', idx + 1 === currentSlide);
+    });
+    
+    const slide = SLIDES[currentSlide - 1];
+    const navStar = document.getElementById('navStar');
+    const navLogo = document.getElementById('navLogo');
+    
+    if (currentSlide === 1) {
+        navStar.style.display = 'none';
+        navLogo.style.display = 'block';
+        document.getElementById('currentTitle').textContent = slide.title;
+        document.getElementById('currentSource').textContent = '';
+    } else {
+        navStar.style.display = 'block';
+        navLogo.style.display = 'none';
+        document.getElementById('currentTitle').textContent = slide.title;
+        document.getElementById('currentSource').textContent = slide.source ? `Источник: ${slide.source}` : '';
+    }
+    
+    document.getElementById('prevBtn').disabled = currentSlide === 1;
+    document.getElementById('nextBtn').disabled = currentSlide === TOTAL_SLIDES;
+}
+
+function nextSlide() { if (currentSlide < TOTAL_SLIDES) goToSlide(currentSlide + 1); }
+function prevSlide() { if (currentSlide > 1) goToSlide(currentSlide - 1); }
+
+// Keyboard
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') nextSlide();
+    if (e.key === 'ArrowLeft') prevSlide();
+});
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

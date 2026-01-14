@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Выводы</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@100..900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pad: clamp(20px, 2.5vw, 40px);
+      --blue: #0643EC;
+      --light: #F5F5F5;
+      --text: #1C1E23;
+      --accent: #10E23A;
+      --radius: clamp(16px, 1.6vw, 32px);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 100vw; height: 100vh;
+      background: var(--blue);
+      font-family: 'Geologica', sans-serif;
+      font-weight: 300;
+      color: white;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .main-content {
+      flex: 1;
+      width: 100%;
+      /* Убрали height: 100%, чтобы контент не растягивался насильно */
+      display: flex;
+      padding: var(--pad);
+      /* Отступ снизу для футера навигации */
+      padding-bottom: clamp(100px, 15vh, 160px); 
+      gap: 30px;
+      overflow-y: auto; /* Скролл на всякий случай */
+    }
+
+    /* Отступ слева */
+    .spacer-left {
+      flex: 0 0 10%; 
+    }
+
+    .cards-wrapper {
+      flex: 1;
+      display: flex;
+      gap: 20px;
+      align-items: flex-start; /* Прижимаем колонки к верху */
+    }
+
+    .column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--light);
+      border-radius: var(--radius);
+      padding: clamp(20px, 2vw, 30px);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 15px;
+      position: relative;
+      color: var(--text);
+    }
+
+    .card-num {
+      color: var(--blue);
+      font-size: clamp(24px, 2.5vw, 36px);
+      line-height: 1;
+      font-weight: 300;
+    }
+
+    .card-text {
+      font-size: clamp(12px, 1.1vw, 17px);
+      line-height: 1.4;
+      font-weight: 300;
+      padding-right: 20px;
+    }
+
+    .card-text b {
+      font-weight: 500;
+    }
+
+    .star-icon {
+      position: absolute;
+      top: 20px; right: 20px;
+      width: clamp(24px, 2.5vw, 32px); 
+      height: clamp(24px, 2.5vw, 32px);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="main-content">
+    <div class="spacer-left"></div>
+
+    <div class="cards-wrapper">
+      
+      <!-- Левая колонка (01, 02) -->
+      <div class="column">
+        <div class="card">
+          <div class="card-num">01</div>
+          <div class="card-text">Рекламный рынок «Кофе и какао» в 2025 году снижается ниже уровня 2024 года, хотя замечаем усиление новых игроков.</div>
+          <svg class="star-icon" viewBox="0 0 200 200" fill="none"><path d="M100 0C103.6 53.6 146.3 96.3 200 100C146.3 103.6 103.6 146.3 100 200C96.3 146.3 53.6 103.6 0 100C53.6 96.3 96.3 53.6 100 0Z" fill="#10E23A"/></svg>
+        </div>
+        
+        <div class="card">
+          <div class="card-num">02</div>
+          <div class="card-text">Динамика объемов рекламных инвестиций в 2025 году составляет <b>-11%</b> к 2024 году.</div>
+          <svg class="star-icon" viewBox="0 0 200 200" fill="none"><path d="M100 0C103.6 53.6 146.3 96.3 200 100C146.3 103.6 103.6 146.3 100 200C96.3 146.3 53.6 103.6 0 100C53.6 96.3 96.3 53.6 100 0Z" fill="#10E23A"/></svg>
+        </div>
+      </div>
+
+      <!-- Правая колонка (03, 04, 05) -->
+      <div class="column">
+        <!-- Карточка 03 переехала сюда -->
+        <div class="card">
+          <div class="card-num">03</div>
+          <div class="card-text">Почти все игроки задействуют диджитал продвижение.</div>
+          <svg class="star-icon" viewBox="0 0 200 200" fill="none"><path d="M100 0C103.6 53.6 146.3 96.3 200 100C146.3 103.6 103.6 146.3 100 200C96.3 146.3 53.6 103.6 0 100C53.6 96.3 96.3 53.6 100 0Z" fill="#10E23A"/></svg>
+        </div>
+
+        <div class="card">
+          <div class="card-num">04</div>
+          <div class="card-text">
+            В 2025 году изменение лидеров категории. ТОП 3 по SOS:<br><br>
+            <b>35% Jardin</b> – 7 каналов продвижения,<br>
+            <b>12% Monarch</b> – 7 медиа каналов,<br>
+            <b>11% Coffesso</b> – 5 каналов продвижения.
+          </div>
+          <svg class="star-icon" viewBox="0 0 200 200" fill="none"><path d="M100 0C103.6 53.6 146.3 96.3 200 100C146.3 103.6 103.6 146.3 100 200C96.3 146.3 53.6 103.6 0 100C53.6 96.3 96.3 53.6 100 0Z" fill="#10E23A"/></svg>
+        </div>
+
+        <div class="card">
+          <div class="card-num">05</div>
+          <div class="card-text">Новые игроки в ТОП 10 в 2025 году: <b>Жокей</b> и <b>Venetto</b>.</div>
+          <svg class="star-icon" viewBox="0 0 200 200" fill="none"><path d="M100 0C103.6 53.6 146.3 96.3 200 100C146.3 103.6 103.6 146.3 100 200C96.3 146.3 53.6 103.6 0 100C53.6 96.3 96.3 53.6 100 0Z" fill="#10E23A"/></svg>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

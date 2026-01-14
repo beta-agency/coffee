@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Слайд 02 - Рекламные инвестиции</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@100..900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root { --pad: clamp(15px, 3.125vw, 60px); --font-slide-subtitle: clamp(20px, 2vw, 38px); --star-small: clamp(14px, 1vw, 20px); --font-card-year: clamp(12px, 0.9vw, 16px); --font-card-number: clamp(28px, 2.5vw, 50px); --font-card-label: clamp(11px, 0.8vw, 14px); --font-card-badge: clamp(12px, 0.9vw, 18px); --gap-main: clamp(15px, 1.2vw, 25px); --gap-small: clamp(10px, 0.7vw, 14px); --gap-tiny: clamp(8px, 0.5vw, 12px); --radius-card: clamp(20px, 1.5vw, 32px); --radius-badge: clamp(20px, 2vw, 30px); --spacing-card: clamp(15px, 1.5vw, 30px); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Geologica', sans-serif; background-color: #0643EC; color: white; height: 100vh; overflow: hidden; padding-bottom: clamp(20px, 5vh, 40px); }
+    .container { width: 100%; height: 100%; display: flex; flex-direction: column; padding: var(--pad); gap: var(--gap-main); }
+    .subtitle { font-size: var(--font-slide-subtitle); font-weight: 300; line-height: 1.2; max-width: 95%; }
+    .chart-container { width: 100%; flex: 1; min-height: 0; position: relative; }
+    .cards { display: flex; gap: var(--gap-main); margin-top: auto; height: clamp(120px, 18vh, 180px); }
+    .card-wrapper { flex: 1; display: flex; flex-direction: column; gap: var(--gap-small); }
+    .card-header { display: flex; align-items: center; gap: var(--gap-tiny); }
+    .star { width: var(--star-small); height: var(--star-small); }
+    .card-year { font-size: var(--font-card-year); font-weight: 300; opacity: 0.9; }
+    .card { background: white; border-radius: var(--radius-card); padding: var(--spacing-card); display: flex; flex-direction: column; justify-content: center; gap: var(--gap-small); flex: 1; color: #0643EC; }
+    .card-top { display: flex; align-items: center; gap: var(--gap-small); flex-wrap: wrap; }
+    .card-number { font-size: var(--font-card-number); font-weight: 300; line-height: 1; white-space: nowrap; }
+    .badge { padding: 4px 12px; border-radius: var(--radius-badge); font-size: var(--font-card-badge); font-weight: 400; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .badge.red { background: #FF3B30; color: white; }
+    .card-label { color: #1C1E23; font-size: var(--font-card-label); font-weight: 300; line-height: 1.3; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="subtitle">Рекламные инвестиции в категории «Кофе и какао» в 2025 году не выдерживают уровень прошлого года: -11% к 2024 году</div>
+    <div class="chart-container"><canvas id="chart"></canvas></div>
+    <div class="cards">
+      <div class="card-wrapper"><div class="card-header"><svg class="star" viewBox="0 0 200 200" fill="none"><path d="M100 0C103.6 53.6 146.3 96.3 200 100C146.3 103.6 103.6 146.3 100 200C96.3 146.3 53.6 103.6 0 100C53.6 96.3 96.3 53.6 100 0Z" fill="#10E23A"/></svg><div class="card-year">2024 год</div></div><div class="card"><div class="card-top"><div class="card-number">5 326</div></div><div class="card-label">Затраты на рекламу, млн. руб.</div></div></div>
+      <div class="card-wrapper"><div class="card-header"><svg class="star" viewBox="0 0 200 200" fill="none"><path d="M100 0C103.6 53.6 146.3 96.3 200 100C146.3 103.6 103.6 146.3 100 200C96.3 146.3 53.6 103.6 0 100C53.6 96.3 96.3 53.6 100 0Z" fill="#10E23A"/></svg><div class="card-year">2024 год (январь – ноябрь)</div></div><div class="card"><div class="card-top"><div class="card-number">4 979</div></div><div class="card-label">Затраты на рекламу, млн. руб.</div></div></div>
+      <div class="card-wrapper"><div class="card-header"><svg class="star" viewBox="0 0 200 200" fill="none"><path d="M100 0C103.6 53.6 146.3 96.3 200 100C146.3 103.6 103.6 146.3 100 200C96.3 146.3 53.6 103.6 0 100C53.6 96.3 96.3 53.6 100 0Z" fill="#10E23A"/></svg><div class="card-year">2025 год (январь – ноябрь)</div></div><div class="card"><div class="card-top"><div class="card-number">4 447</div><div class="badge red">-11% <span style="font-size: 1.2em; line-height: 0;">↓</span></div></div><div class="card-label">Затраты на рекламу, млн. руб.</div></div></div>
+    </div>
+  </div>
+  <script>
+    const ctx = document.getElementById('chart').getContext('2d');
+    const rawData = [228, 618, 454, 578, 405, 435, 344, 516, 358, 446, 595, 347, 201, 541, 337, 316, 398, 305, 64, 278, 434, 583, 991];
+    const monthsLabels = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек', 'Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя'];
+    const yearsLabels = ['24', '24', '24', '24', '24', '24', '24', '24', '24', '24', '24', '24', '25', '25', '25', '25', '25', '25', '25', '25', '25', '25', '25'];
+    new Chart(ctx, { type: 'bar', data: { labels: monthsLabels.map((m, i) => [m, yearsLabels[i]]), datasets: [{ data: rawData, backgroundColor: '#10E23A', borderRadius: 4, borderSkipped: false, maxBarThickness: 25, hoverBackgroundColor: '#0DCA33' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#011ADD', titleColor: '#10E23A', bodyColor: '#ffffff', padding: 12, cornerRadius: 8, displayColors: false, callbacks: { title: ctx => { const l = ctx[0].label; return Array.isArray(l) ? l[0] + ' ' + l[1] : l; }, label: ctx => ctx.parsed.y.toLocaleString('ru-RU') + ' млн руб.' } } }, scales: { x: { display: true, grid: { display: false }, ticks: { color: 'white', font: { size: 10, family: 'Geologica', weight: '300' }, maxRotation: 0, autoSkip: true, maxTicksLimit: 23 }, border: { display: false } }, y: { display: false, beginAtZero: true } }, layout: { padding: { top: 20, bottom: 10 } } } });
+  </script>
+</body>
+</html>
